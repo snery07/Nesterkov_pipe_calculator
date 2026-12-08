@@ -83,8 +83,10 @@ bool Pipe::load(ifstream& file)
 
 void add_pipe(unordered_map<int, Pipe>& pipes)
 {
+    static int last_id = 0;
+    last_id = max(last_id, next_id(pipes) - 1);
     Pipe pipe;
-    pipe.input(next_id(pipes));
+    pipe.input(++last_id);
     pipes.emplace(pipe.get_id(), pipe);
     cout << "Pipe added! ID: " << pipe.get_id() << "\n";
 }

@@ -97,8 +97,10 @@ bool CS::load(ifstream& file)
 
 void add_cs(unordered_map<int, CS>& stations)
 {
+    static int last_id = 0;
+    last_id = max(last_id, next_id(stations) - 1);
     CS cs;
-    cs.input(next_id(stations));
+    cs.input(++last_id);
     stations.emplace(cs.get_id(), cs);
     cout << "Compressor station added! ID: " << cs.get_id() << "\n";
 }
