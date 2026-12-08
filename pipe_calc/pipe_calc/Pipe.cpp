@@ -14,6 +14,11 @@ int Pipe::get_id() const
     return id;
 }
 
+int Pipe::get_diameter() const
+{
+    return diam;
+}
+
 string Pipe::get_name() const
 {
     return name_pipe;
@@ -31,13 +36,29 @@ void Pipe::set_in_repair(bool status)
 
 // input and show
 
-void Pipe::input(int new_id)
+bool valid_pipe_diameter(int diameter)
+{
+    return diameter == 500 || diameter == 700 || diameter == 1000 || diameter == 1400;
+}
+
+int input_pipe_diameter()
+{
+    while (true)
+    {
+        int diameter = int_input("Diameter (500, 700, 1000 or 1400 mm): ");
+        if (valid_pipe_diameter(diameter))
+            return diameter;
+        cout << "Choose one of the listed diameters.\n";
+    }
+}
+
+void Pipe::input(int new_id, int diameter)
 {
     id = new_id;
     cout << "\nEnter the data for the pipe:\n";
     name_pipe = string_input("Kilometer mark (name): ");
     length = double_input("Length (km): ");
-    diam = int_input("Diameter (mm): ", 1);
+    diam = diameter == 0 ? input_pipe_diameter() : diameter;
     in_repair = bool_input("Under repair status");
 }
 
@@ -81,14 +102,15 @@ bool Pipe::load(ifstream& file)
 
 // addition function
 
-void add_pipe(unordered_map<int, Pipe>& pipes)
+int add_pipe(unordered_map<int, Pipe>& pipes, int diameter)
 {
     static int last_id = 0;
     last_id = max(last_id, next_id(pipes) - 1);
     Pipe pipe;
-    pipe.input(++last_id);
+    pipe.input(++last_id, diameter);
     pipes.emplace(pipe.get_id(), pipe);
     cout << "Pipe added! ID: " << pipe.get_id() << "\n";
+    return pipe.get_id();
 }
 
 // search function
