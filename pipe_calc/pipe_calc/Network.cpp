@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <set>
+#include <unordered_set>
 
 #include "Network.h"
 #include "utils.h"
@@ -121,39 +121,41 @@ void show_topological_order(const unordered_map<int, CS>& stations, const Networ
         return;
     }
 
-    unordered_map<int, size_t> incoming;
-    unordered_map<int, vector<int>> outgoing;
-    for (const auto& station : stations)
-        incoming.emplace(station.first, 0);
-    for (const auto& item : network)
-    {
-        const Connection& edge = item.second;
-        outgoing[edge.get_from()].push_back(edge.get_to());
-        ++incoming.at(edge.get_to());
-    }
-
-    set<int> ready;
-    for (const auto& entry : incoming)
-        if (entry.second == 0)
-            ready.insert(entry.first);
-
+    vector<int> station_ids = sorted_keys(stations);
     vector<int> order;
-    while (!ready.empty())
+    unordered_set<int> processed;
+    while (order.size() < station_ids.size())
     {
-        int id = *ready.begin();
-        ready.erase(ready.begin());
-        order.push_back(id);
-        auto edges = outgoing.find(id);
-        if (edges != outgoing.end())
-            for (int to : edges->second)
-                if (--incoming.at(to) == 0)
-                    ready.insert(to);
-    }
+        int next_station = 0;
+        for (int id : station_ids)
+        {
+            if (processed.count(id) != 0)
+                continue;
 
-    if (order.size() != stations.size())
-    {
-        cout << "Topological sorting is impossible: the network contains a cycle.\n";
-        return;
+            bool can_add = true;
+            for (const auto& item : network)
+            {
+                const Connection& edge = item.second;
+                if (edge.get_to() == id && processed.count(edge.get_from()) == 0)
+                {
+                    can_add = false;
+                    break;
+                }
+            }
+            if (can_add)
+            {
+                next_station = id;
+                break;
+            }
+        }
+
+        if (next_station == 0)
+        {
+            cout << "Topological sorting is impossible: the network contains a cycle.\n";
+            return;
+        }
+        order.push_back(next_station);
+        processed.insert(next_station);
     }
     cout << "Topological order (station IDs):";
     for (int id : order)
@@ -196,4 +198,3 @@ bool load_network(ifstream& file, const unordered_map<int, Pipe>& pipes, const u
     file >> ws;
     return file.eof() && !file.bad();
 }
-
