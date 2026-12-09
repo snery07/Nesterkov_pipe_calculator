@@ -1,8 +1,48 @@
 #include <iostream>
+#include <string>
+#include <vector>
 #include <set>
 
 #include "Network.h"
 #include "utils.h"
+
+using namespace std;
+
+Connection::Connection(int from, int to) : from(from), to(to)
+{
+}
+
+// getters
+
+int Connection::get_from() const
+{
+    return from;
+}
+
+int Connection::get_to() const
+{
+    return to;
+}
+
+// show and file
+
+void Connection::show(const Pipe& pipe) const
+{
+    cout << "Station " << from << " -> " << to << " | pipe " << pipe.get_id()
+         << " (" << pipe.get_diameter() << " mm)\n";
+}
+
+void Connection::save(ofstream& file, int pipe_id) const
+{
+    file << pipe_id << " " << from << " " << to << "\n";
+}
+
+bool Connection::load(ifstream& file)
+{
+    return (file >> from >> to) && from != to;
+}
+
+// addition function
 
 void connect_stations(unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& stations, Network& network)
 {
@@ -46,16 +86,31 @@ void connect_stations(unordered_map<int, Pipe>& pipes, const unordered_map<int, 
     cout << "Connected station " << from << " -> " << to << " via pipe " << pipe_id << ".\n";
 }
 
+// editing function
+
+void remove_invalid_connections(Network& network, const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& stations)
+{
+    for (auto it = network.begin(); it != network.end();)
+    {
+        const Connection& edge = it->second;
+        if (pipes.count(it->first) == 0 || stations.count(edge.get_from()) == 0 || stations.count(edge.get_to()) == 0)
+            it = network.erase(it);
+        else
+            ++it;
+    }
+}
+
+// show functions
+
 void show_network(const Network& network, const unordered_map<int, Pipe>& pipes)
 {
     if (network.empty())
-        cout << "No connections yet.\n";
-    for (int id : sorted_keys(network))
     {
-        const Connection& edge = network.at(id);
-        cout << "Station " << edge.from << " -> " << edge.to << " | pipe " << id
-             << " (" << pipes.at(id).get_diameter() << " mm)\n";
+        cout << "No connections yet.\n";
+        return;
     }
+    for (int id : sorted_keys(network))
+        network.at(id).show(pipes.at(id));
 }
 
 void show_topological_order(const unordered_map<int, CS>& stations, const Network& network)
@@ -73,8 +128,8 @@ void show_topological_order(const unordered_map<int, CS>& stations, const Networ
     for (const auto& item : network)
     {
         const Connection& edge = item.second;
-        outgoing[edge.from].push_back(edge.to);
-        ++incoming.at(edge.to);
+        outgoing[edge.get_from()].push_back(edge.get_to());
+        ++incoming.at(edge.get_to());
     }
 
     set<int> ready;
@@ -106,16 +161,13 @@ void show_topological_order(const unordered_map<int, CS>& stations, const Networ
     cout << "\n";
 }
 
-void remove_invalid_connections(Network& network, const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& stations)
+// file
+
+void save_network(ofstream& file, const Network& network)
 {
-    for (auto it = network.begin(); it != network.end();)
-    {
-        const Connection& edge = it->second;
-        if (pipes.count(it->first) == 0 || stations.count(edge.from) == 0 || stations.count(edge.to) == 0)
-            it = network.erase(it);
-        else
-            ++it;
-    }
+    file << "NETWORK " << network.size() << "\n";
+    for (int id : sorted_keys(network))
+        network.at(id).save(file, id);
 }
 
 bool load_network(ifstream& file, const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& stations, Network& network)
@@ -133,11 +185,11 @@ bool load_network(ifstream& file, const unordered_map<int, Pipe>& pipes, const u
     {
         int pipe_id;
         Connection edge;
-        if (!(file >> pipe_id >> edge.from >> edge.to))
+        if (!(file >> pipe_id) || !edge.load(file))
             return false;
         auto pipe = pipes.find(pipe_id);
         if (pipe == pipes.end() || !valid_pipe_diameter(pipe->second.get_diameter()) ||
-            edge.from == edge.to || stations.count(edge.from) == 0 || stations.count(edge.to) == 0 ||
+            stations.count(edge.get_from()) == 0 || stations.count(edge.get_to()) == 0 ||
             !network.emplace(pipe_id, edge).second)
             return false;
     }
@@ -145,12 +197,3 @@ bool load_network(ifstream& file, const unordered_map<int, Pipe>& pipes, const u
     return file.eof() && !file.bad();
 }
 
-void save_network(ofstream& file, const Network& network)
-{
-    file << "NETWORK " << network.size() << "\n";
-    for (int id : sorted_keys(network))
-    {
-        const Connection& edge = network.at(id);
-        file << id << " " << edge.from << " " << edge.to << "\n";
-    }
-}
