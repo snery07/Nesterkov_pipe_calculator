@@ -90,6 +90,8 @@ void menu()
     cout << " 10. Connect compressor stations\n";
     cout << " 11. Topological sort\n";
     cout << " 12. Show network\n";
+    cout << " 13. Maximum flow\n";
+    cout << " 14. Shortest path\n";
     cout << " 0. Exit\n";
 }
 
@@ -106,7 +108,7 @@ int main()
     while (true)
     {
         menu();
-        option = int_input("\nSelect one of the menu items: ", 0, 12);
+        option = int_input("\nSelect one of the menu items: ", 0, 14);
 
         if (option == 1) add_pipe(pipes);
         else if (option == 2) add_cs(stations);
@@ -128,6 +130,8 @@ int main()
         else if (option == 10) connect_stations(pipes, stations, network);
         else if (option == 11) show_topological_order(stations, network);
         else if (option == 12) show_network(network, pipes);
+        else if (option == 13) show_max_flow(pipes, stations, network);
+        else if (option == 14) show_shortest_path(pipes, stations, network);
         else if (option == 0) break;
     }
     return 0;

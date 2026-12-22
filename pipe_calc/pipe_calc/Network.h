@@ -37,6 +37,10 @@ void remove_invalid_connections(Network& network, const unordered_map<int, Pipe>
 void show_network(const Network& network, const unordered_map<int, Pipe>& pipes);
 void show_topological_order(const unordered_map<int, CS>& stations, const Network& network);
 
+// network calculations
+void show_max_flow(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& stations, const Network& network);
+void show_shortest_path(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& stations, const Network& network);
+
 // file
 void save_network(ofstream& file, const Network& network);
 bool load_network(ifstream& file, const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& stations, Network& network);

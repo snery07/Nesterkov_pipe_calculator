@@ -24,6 +24,10 @@ public:
     bool get_in_repair() const;
     void set_in_repair(bool status);
 
+    // network calculations
+    double capacity() const;
+    double path_weight() const;
+
     // input and show
     void input(int new_id, int diameter = 0);
     void show() const;

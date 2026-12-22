@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 #include <string>
 #include <fstream>
 
@@ -32,6 +33,26 @@ bool Pipe::get_in_repair() const
 void Pipe::set_in_repair(bool status)
 {
     in_repair = status;
+}
+
+// network calculations
+
+double Pipe::capacity() const
+{
+    if (in_repair || diam <= 0 || !isfinite(length) || length <= 0)
+        return 0;
+
+    const double diameter_m = diam / 1000.0;
+    // sqrt(length in meters), with length stored in kilometers.
+    const double length_root_m = sqrt(length) * sqrt(1000.0);
+    return sqrt(pow(diameter_m, 5)) / length_root_m;
+}
+
+double Pipe::path_weight() const
+{
+    if (in_repair || !isfinite(length) || length <= 0)
+        return INFINITY;
+    return length; // kilometers
 }
 
 // input and show
